@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Дневник идей</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #12161f);
+      --card: var(--tg-theme-secondary-bg-color, #1b2230);
+      --text: var(--tg-theme-text-color, #f1f5f9);
+      --hint: var(--tg-theme-hint-color, #94a3b8);
+      --btn: var(--tg-theme-button-color, #3b82f6);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --border: rgba(148, 163, 184, 0.18);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--hint);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--btn);
+      color: var(--btn-text);
+      border-color: var(--btn);
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .card-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--hint);
+      white-space: nowrap;
+    }
+    .summary {
+      margin: 0 0 8px 0;
+      color: var(--text);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      font-size: 11px;
+      color: var(--hint);
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--hint);
+      font-size: 12px;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+    .actions button {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .empty {
+      text-align: center;
+      color: var(--hint);
+      padding: 32px 12px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .ver-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>💡 Дневник идей</h1>
+    <button class="btn btn-ghost" id="exportBtn">⬇ .txt</button>
+  </div>
+
+  <div class="controls">
+    <div class="row" id="chatRow" style="display:none;">
+      <select id="chatSelect"></select>
+    </div>
+    <input id="searchInput" type="search" placeholder="Поиск по заголовку, сути, тегам..." />
+    <div class="chips" id="categoryChips">
+      <button class="chip active" data-cat="Все">Все</button>
+      <button class="chip" data-cat="Идея">💡 Идея</button>
+      <button class="chip" data-cat="Ссылка">🔗 Ссылка</button>
+      <button class="chip" data-cat="Задача">✅ Задача</button>
+      <button class="chip" data-cat="Заметка">📝 Заметка</button>
+    </div>
+  </div>
+
+  <div class="list" id="ideasList"></div>
+
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">История версий</strong>
+        <button class="btn btn-ghost" id="closeModalBtn">Закрыть</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const ICONS = { "Идея": "💡", "Ссылка": "🔗", "Задача": "✅", "Заметка": "📝" };
+    let currentChatId = null;
+    let currentCategory = "Все";
+    let searchTimer = null;
+
+    function apiHeaders() {
+      const h = {};
+      if (tg && tg.initData) h["X-Telegram-Init-Data"] = tg.initData;
+      return h;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function parseInitialChatId() {
+      const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param;
+      if (sp) {
+        const cleaned = String(sp).replace(/^chat_/, "");
+        if (/^-?\d+$/.test(cleaned)) return Number(cleaned);
+      }
+      const urlParam = new URLSearchParams(window.location.search).get("chat_id");
+      if (urlParam && /^-?\d+$/.test(urlParam)) return Number(urlParam);
+      return null;
+    }
+
+    async function loadChats() {
+      const res = await fetch("/api/chats", { headers: apiHeaders() });
+      const data = await res.json();
+      const chats = data.chats || [];
+      const initial = parseInitialChatId();
+
+      if (initial !== null) {
+        currentChatId = initial;
+      } else if (chats.length > 0) {
+        currentChatId = chats[0].chat_id;
+      }
+
+      if (chats.length > 1) {
+        const sel = document.getElementById("chatSelect");
+        sel.innerHTML = chats.map(c =>
+          `<option value="${c.chat_id}" ${c.chat_id === currentChatId ? "selected" : ""}>Чат ${c.chat_id} (${c.count})</option>`
+        ).join("");
+        document.getElementById("chatRow").style.display = "flex";
+        sel.onchange = () => { currentChatId = Number(sel.value); loadIdeas(); };
+      }
+    }
+
+    async function loadIdeas() {
+      const list = document.getElementById("ideasList");
+      if (currentChatId === null) {
+        list.innerHTML = `<div class="empty">Пока нет сохранённых идей.</div>`;
+        return;
+      }
+      const q = document.getElementById("searchInput").value.trim();
+      const params = new URLSearchParams({ chat_id: String(currentChatId) });
+      if (q) params.set("q", q);
+      if (currentCategory !== "Все") params.set("category", currentCategory);
+
+      const res = await fetch(`/api/ideas?${params}`, { headers: apiHeaders() });
+      const data = await res.json();
+      const ideas = data.ideas || [];
+
+      if (!ideas.length) {
+        list.innerHTML = `<div class="empty">Ничего не найдено.</div>`;
+        return;
+      }
+
+      list.innerHTML = ideas.map(idea => {
+        const icon = ICONS[idea.category] || "📝";
+        const ver = idea.version > 1 ? ` (v${idea.version})` : "";
+        const tags = (idea.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join("");
+        return `
+          <div class="card">
+            <div class="card-top">
+              <div class="card-title">${icon} #${idea.id}${ver} ${esc(idea.title)}</div>
+              <span class="badge">${esc(idea.category)}</span>
+            </div>
+            <p class="summary">${esc(idea.summary)}</p>
+            ${tags ? `<div class="tags">${tags}</div>` : ""}
+            <div class="meta">
+              <span>${esc(idea.author)} • ${esc(idea.created_at)}</span>
+              <div class="actions">
+                <button class="btn btn-ghost" onclick="openHistory(${idea.id})">История</button>
+                <button class="btn btn-danger" onclick="deleteIdea(${idea.id})">Удалить</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openHistory(ideaId) {
+      const res = await fetch(`/api/ideas/${ideaId}/history?chat_id=${currentChatId}`, { headers: apiHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("modalTitle").textContent = `История #${ideaId}`;
+      document.getElementById("modalBody").innerHTML = (data.versions || []).map(v => `
+        <div class="ver-item">
+          <div class="meta" style="margin-bottom:4px;">
+            <strong>v${v.version} • ${esc(v.author)}</strong>
+            <span>${esc(v.created_at)}</span>
+          </div>
+          <div style="font-size:12px;color:var(--hint);margin-bottom:4px;">Изменение: ${esc(v.change_note)}</div>
+          <div style="font-weight:600;margin-bottom:2px;">${esc(v.title)}</div>
+          <div>${esc(v.summary)}</div>
+        </div>
+      `).join("");
+      document.getElementById("historyModal").classList.add("open");
+    }
+
+    async function deleteIdea(ideaId) {
+      if (!confirm(`Удалить идею #${ideaId}?`)) return;
+      const res = await fetch(`/api/ideas/${ideaId}?chat_id=${currentChatId}`, {
+        method: "DELETE",
+        headers: apiHeaders()
+      });
+      if (res.ok) loadIdeas();
+    }
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      document.getElementById("historyModal").classList.remove("open");
+    };
+    document.getElementById("historyModal").onclick = (e) => {
+      if (e.target.id === "historyModal") e.target.classList.remove("open");
+    };
+    document.getElementById("searchInput").oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadIdeas, 250);
+    };
+    document.querySelectorAll("#categoryChips .chip").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#categoryChips .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.dataset.cat;
+        loadIdeas();
+      };
+    });
+    document.getElementById("exportBtn").onclick = () => {
+      if (currentChatId !== null) {
+        window.location.href = `/api/export?chat_id=${currentChatId}`;
+      }
+    };
+
+    (async () => {
+      await loadChats();
+      await loadIdeas();
+    })();
+  </script>
+</body>
+</html>

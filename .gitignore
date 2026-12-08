@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.env.*
+!.env.example
+ideas.db
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+.vscode/
+.idea/
